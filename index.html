@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Quiz Literatura Brasileira</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #f0f0f0;
+      padding: 30px;
+    }
+    h1 {
+      margin-bottom: 20px;
+    }
+    .btn {
+      display: block;
+      width: 250px;
+      margin: 15px auto;
+      padding: 15px;
+      font-size: 18px;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .btn:hover { transform: scale(1.05); }
+    .facil { background-color: green; }
+    .medio { background-color: gold; }
+    .dificil { background-color: red; }
+    .pergunta {
+      font-size: 20px;
+      margin: 20px 0;
+    }
+    .opcao {
+      display: block;
+      background: #ddd;
+      padding: 10px;
+      margin: 10px auto;
+      width: 300px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .opcao:hover { background: #ccc; }
+    .final-quiz {
+      font-size: 24px;
+      margin-top: 50px;
+    }
+    #contador-progresso {
+      margin-top: 10px;
+      font-size: 16px;
+      color: #555;
+    }
+    #barra-progresso {
+      width: 80%;
+      height: 20px;
+      background-color: #ccc;
+      border-radius: 10px;
+      margin: 10px auto;
+      overflow: hidden;
+    }
+    #progresso {
+      height: 100%;
+      width: 0%;
+      background-color: #4CAF50;
+      transition: width 0.4s ease;
+    }
+    .botoes-quiz {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .btn-quiz-topo {
+      padding: 8px 15px;
+      font-size: 14px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+    }
+    .btn-desistir {
+      background-color: #dc3545;
+    }
+    .btn-reiniciar {
+      background-color: #ffc107;
+    }
+    .btn-proxima {
+      background-color: #007BFF;
+      color: white;
+      padding: 10px 20px;
+      font-size: 16px;
+      margin-top: 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      /* Novo estilo para centralizar */
+      display: block;
+      margin: 20px auto;
+    }
+    .btn-jogar-novamente {
+      background-color: #28a745;
+    }
+  </style>
+</head>
+<body>
+  <h1>Quiz de Literatura Brasileira</h1>
+
+  <div id="tela-inicial">
+    <button class="btn facil" onclick="iniciarQuiz('facil')">Nível Fácil</button>
+    <button class="btn medio" onclick="iniciarQuiz('medio')">Nível Médio</button>
+    <button class="btn dificil" onclick="iniciarQuiz('dificil')">Nível Difícil</button>
+  </div>
+
+  <div id="quiz" style="display:none;">
+    <div class="botoes-quiz">
+      <button class="btn-quiz-topo btn-desistir" onclick="reiniciarQuiz()">Desistir</button>
+      <button class="btn-quiz-topo btn-reiniciar" onclick="iniciarQuiz(nivelAtual)">Reiniciar</button>
+    </div>
+    <div id="contador-progresso"></div>
+    <div id="barra-progresso">
+      <div id="progresso"></div>
+    </div>
+    <div id="pergunta" class="pergunta"></div>
+    <div id="opcoes"></div>
+    <button id="btn-proxima" class="btn-proxima" style="display:none;" onclick="proximaPergunta()">Próxima</button>
+  </div>
+
+  <div id="tela-final" style="display:none;">
+    <div id="pontuacao-final" class="final-quiz"></div>
+    <button class="btn btn-jogar-novamente" onclick="reiniciarQuiz()">Jogar Novamente</button>
+  </div>
+
+  <script>
+    const perguntas = {
+      facil: [
+        {pergunta:"Qual foi o primeiro documento escrito em terras brasileiras, considerado o marco inicial da literatura brasileira?",opcoes:["A Carta de Pero Vaz de Caminha","Os Lusíadas","Auto da Barca do Inferno","Sermão da Sexagésima"],resposta:"A Carta de Pero Vaz de Caminha"},
+        {pergunta:"Qual movimento literário brasileiro é conhecido por sua idealização da natureza e do amor, e pela busca de uma vida simples no campo?",opcoes:["Romantismo","Arcadismo","Barroco","Realismo"],resposta:"Arcadismo"},
+        {pergunta:"Quem é o autor de 'Memórias Póstumas de Brás Cubas' e 'Dom Casmurro'?",opcoes:["José de Alencar","Machado de Assis","Aluísio Azevedo","Lima Barreto"],resposta:"Machado de Assis"},
+        {pergunta:"Qual foi o evento que marcou o início do Modernismo no Brasil?",opcoes:["A Proclamação da República","A Semana de Arte Moderna de 1922","A Abolição da Escravatura","A Independência do Brasil"],resposta:"A Semana de Arte Moderna de 1922"},
+        {pergunta:"Qual o nome do período literário que englobou os primeiros textos escritos em terras brasileiras, no século XVI?",opcoes:["Quinhentismo","Barroco","Arcadismo","Trovadorismo"],resposta:"Quinhentismo"},
+        {pergunta:"Quem foi o autor da 'Carta de Achamento do Brasil'?",opcoes:["Padre Anchieta","Pero Vaz de Caminha","Tomás Antônio Gonzaga","José de Alencar"],resposta:"Pero Vaz de Caminha"},
+        {pergunta:"Qual a principal característica da literatura de informação no Quinhentismo?",opcoes:["Poesia lírica","Crítica social","Relatos de viagem e descrição da terra","Textos religiosos"],resposta:"Relatos de viagem e descrição da terra"},
+        {pergunta:"Qual o movimento literário que se opôs ao racionalismo e valorizou a emoção e a subjetividade?",opcoes:["Realismo","Arcadismo","Romantismo","Parnasianismo"],resposta:"Romantismo"},
+        {pergunta:"Qual o principal autor do Arcadismo brasileiro?",opcoes:["Cláudio Manuel da Costa","Manuel Bandeira","Tomás Antônio Gonzaga","Gregório de Matos"],resposta:"Tomás Antônio Gonzaga"},
+        {pergunta:"Qual obra de Machado de Assis é considerada um marco do Realismo brasileiro?",opcoes:["Iracema","O Cortiço","Memórias Póstumas de Brás Cubas","O Guarani"],resposta:"Memórias Póstumas de Brás Cubas"},
+        {pergunta:"Qual o nome do movimento literário que buscava a objetividade e a perfeição formal na poesia?",opcoes:["Simbolismo","Modernismo","Parnasianismo","Romantismo"],resposta:"Parnasianismo"},
+        {pergunta:"Qual o principal tema do Simbolismo brasileiro?",opcoes:["Crítica social","Nacionalismo","Subjetividade e espiritualidade","Realidade cotidiana"],resposta:"Subjetividade e espiritualidade"},
+        {pergunta:"Qual o período literário que antecedeu o Modernismo e apresentou características de transição?",opcoes:["Parnasianismo","Simbolismo","Pré-Modernismo","Realismo"],resposta:"Pré-Modernismo"},
+        {pergunta:"Qual o nome do autor de 'O Cortiço', obra que representa o Naturalismo brasileiro?",opcoes:["Machado de Assis","José de Alencar","Aluísio Azevedo","Manuel Antônio de Almeida"],resposta:"Aluísio Azevedo"},
+        {pergunta:"Qual a principal característica da prosa romântica indianista?",opcoes:["Crítica aos costumes urbanos","Foco na vida rural","Idealização do indígena como herói nacional","Análise psicológica profunda"],resposta:"Idealização do indígena como herói nacional"}
+      ],
+      medio: [
+        {pergunta:"No Barroco brasileiro, qual dualidade marcante é frequentemente explorada nas obras?",opcoes:["Amor versus Ódio","Antropocentrismo versus Teocentrismo","Cidade versus Campo","Passado versus Futuro"],resposta:"Antropocentrismo versus Teocentrismo"},
+        {pergunta:"Qual autor romântico brasileiro é conhecido por suas obras indianistas, como 'Iracema' e 'O Guarani'?",opcoes:["Gonçalves Dias","José de Alencar","Álvares de Azevedo","Castro Alves"],resposta:"José de Alencar"},
+        {pergunta:"Qual característica principal diferencia o Naturalismo do Realismo no Brasil?",opcoes:["O Naturalismo é mais romântico","O Naturalismo foca na zoomorfização e no determinismo biológico","O Naturalismo é mais subjetivo","O Naturalismo valoriza mais a forma"],resposta:"O Naturalismo foca na zoomorfização e no determinismo biológico"},
+        {pergunta:"Qual foi o principal objetivo da literatura catequética no Quinhentismo?",opcoes:["Documentar as riquezas do Brasil","A catequização dos povos indígenas brasileiros","Criticar a sociedade colonial","Exaltar a natureza brasileira"],resposta:"A catequização dos povos indígenas brasileiros"},
+        {pergunta:"Qual poeta barroco brasileiro ficou conhecido como 'Boca do Inferno'?",opcoes:["Padre Antônio Vieira","Gregório de Matos","Bento Teixeira","Manuel Botelho de Oliveira"],resposta:"Gregório de Matos"},
+        {pergunta:"Qual a principal característica do conceptismo no Barroco?",opcoes:["Jogo de palavras e linguagem rebuscada","Subjetividade e emoção","Jogo de ideias e raciocínio lógico","Crítica social e política"],resposta:"Jogo de ideias e raciocínio lógico"},
+        {pergunta:"Qual a principal característica do cultismo no Barroco?",opcoes:["Jogo de ideias e raciocínio lógico","Subjetividade e emoção","Jogo de palavras e linguagem rebuscada","Crítica social e política"],resposta:"Jogo de palavras e linguagem rebuscada"},
+        {pergunta:"Qual a expressão latina que significa 'aproveitar o momento' e é comum no Arcadismo?",opcoes:["Fugere Urbem","Locus Amoenus","Carpe Diem","Aurea Mediocritas"],resposta:"Carpe Diem"},
+        {pergunta:"Qual a principal característica da segunda fase do Romantismo brasileiro?",opcoes:["Indianismo e nacionalismo","Crítica social e política","Morbidez, pessimismo e ultra-romantismo","Linguagem objetiva"],resposta:"Morbidez, pessimismo e ultra-romantismo"},
+        {pergunta:"Qual o nome do autor de 'O Cortiço', obra que representa o Naturalismo brasileiro?",opcoes:["Machado de Assis","José de Alencar","Aluísio Azevedo","Manuel Antônio de Almeida"],resposta:"Aluísio Azevedo"},
+        {pergunta:"Qual a principal característica do Parnasianismo brasileiro?",opcoes:["Subjetividade e espiritualidade","Crítica social e política","Busca pela perfeição formal e objetividade","Nacionalismo e indianismo"],resposta:"Busca pela perfeição formal e objetividade"},
+        {pergunta:"Qual o nome do principal autor do Simbolismo brasileiro?",opcoes:["Alphonsus de Guimaraens","Olavo Bilac","Cruz e Sousa","Augusto dos Anjos"],resposta:"Cruz e Sousa"},
+        {pergunta:"Qual a principal característica do Pré-Modernismo?",opcoes:["Ruptura total com o passado","Valorização do indianismo","Transição entre estéticas passadas e o Modernismo","Foco exclusivo na vida urbana"],resposta:"Transição entre estéticas passadas e o Modernismo"},
+        {pergunta:"Qual o nome da obra que marcou o início do Modernismo no Brasil?",opcoes:["Os Sertões","Macunaíma","A Semana de Arte Moderna de 1922","Vidas Secas"],resposta:"A Semana de Arte Moderna de 1922"},
+        {pergunta:"Qual a principal característica da prosa da segunda fase do Modernismo brasileiro?",opcoes:["Inovação e antiacademicismo","Subjetividade e misticismo","Caráter regional e realismo social","Foco na vida urbana e costumes burgueses"],resposta:"Caráter regional e realismo social"}
+      ],
+      dificil: [
+        {pergunta:"No Arcadismo, o que significa a expressão latina 'fugere urbem' e como ela se manifesta nas obras?",opcoes:["Significa 'aproveitar o momento' e manifesta-se no hedonismo","Significa 'fugir da cidade' e manifesta-se na valorização da vida no campo","Significa 'cortar o inútil' e manifesta-se na simplicidade formal","Significa 'lugar ameno' e manifesta-se na descrição de paisagens"],resposta:"Significa 'fugir da cidade' e manifesta-se na valorização da vida no campo"},
+        {pergunta:"Qual a principal diferença entre a primeira e a segunda fase do Modernismo brasileiro?",opcoes:["A primeira foi mais social, a segunda mais estética","A primeira foi mais radical e inovadora, a segunda mais construtiva e social","A primeira foi mais regionalista, a segunda mais urbana","A primeira foi mais pessimista, a segunda mais otimista"],resposta:"A primeira foi mais radical e inovadora, a segunda mais construtiva e social"},
+        {pergunta:"No Romantismo, qual característica da prosa urbana se opõe à prosa regionalista?",opcoes:["Criticava mais a sociedade","Focava nos costumes da elite burguesa do Rio de Janeiro","Era mais pessimista","Valorizava mais a natureza"],resposta:"Focava nos costumes da elite burguesa do Rio de Janeiro"},
+        {pergunta:"Qual a peculiaridade do Parnasianismo brasileiro em relação à sua objetividade?",opcoes:["Foi mais objetivo que o europeu","Nem sempre seguiu a objetividade à risca, apresentando aspectos subjetivos","Rejeitou completamente a subjetividade","Focou apenas na forma"],resposta:"Nem sempre seguiu a objetividade à risca, apresentando aspectos subjetivos"},
+        {pergunta:"O que é o 'conceptismo' no Barroco e qual autor brasileiro é um exemplo?",opcoes:["É o jogo de palavras; Gregório de Matos é um exemplo","É o jogo de ideias e raciocínio lógico; Padre Antônio Vieira é um exemplo","É a valorização da forma; Bento Teixeira é um exemplo","É a crítica social; Gregório de Matos é um exemplo"],resposta:"É o jogo de ideias e raciocínio lógico; Padre Antônio Vieira é um exemplo"},
+        {pergunta:"Qual a importância da 'Carta de Pero Vaz de Caminha' para a literatura brasileira?",opcoes:["É o primeiro poema épico brasileiro","É o primeiro registro escrito sobre o Brasil, marcando o início da literatura brasileira","É a primeira obra teatral brasileira","É o primeiro romance indianista"],resposta:"É o primeiro registro escrito sobre o Brasil, marcando o início da literatura brasileira"},
+        {pergunta:"Como o Arcadismo se manifesta na poesia de Cláudio Manuel da Costa?",opcoes:["Pela crítica social e política","Pelo bucolismo, pastoralismo e uso de pseudônimos arcádicos","Pela exaltação da natureza selvagem","Pela linguagem rebuscada e dualidade"],resposta:"Pelo bucolismo, pastoralismo e uso de pseudônimos arcádicos"},
+        {pergunta:"Explique a diferença entre a prosa indianista e a prosa urbana do Romantismo brasileiro.",opcoes:["A indianista critica a sociedade, a urbana exalta o campo","A indianista idealiza o indígena e a natureza, a urbana foca nos costumes da elite carioca","A indianista é mais pessimista, a urbana mais otimista","A indianista tem finais trágicos, a urbana finais felizes"],resposta:"A indianista idealiza o indígena e a natureza, a urbana foca nos costumes da elite carioca"},
+        {pergunta:"Qual a contribuição de Aluísio Azevedo para o Naturalismo brasileiro?",opcoes:["Introduziu o fluxo de consciência na narrativa","Retratou a influência do meio e da hereditariedade no comportamento humano em obras como 'O Cortiço'","Focou na análise psicológica dos personagens","Idealizou a vida no campo"],resposta:"Retratou a influência do meio e da hereditariedade no comportamento humano em obras como 'O Cortiço'"},
+        {pergunta:"Como o Simbolismo se opôs ao Realismo e ao Parnasianismo?",opcoes:["Pela crítica social e política","Pela busca da perfeição formal","Valorizando a subjetividade, a espiritualidade e a musicalidade em detrimento da objetividade e do formalismo","Pela exaltação da razão"],resposta:"Valorizando a subjetividade, a espiritualidade e a musicalidade em detrimento da objetividade e do formalismo"},
+        {pergunta:"Qual a importância da Semana de Arte Moderna de 1922 para o Modernismo brasileiro?",opcoes:["Consolidou o Parnasianismo no Brasil","Marcos de ruptura com o academicismo e o início da busca por uma identidade cultural brasileira","Retomou os ideais românticos","Focou na literatura de informação"],resposta:"Marcos de ruptura com o academicismo e o início da busca por uma identidade cultural brasileira"},
+        {pergunta:"Quais as principais características da segunda fase do Modernismo brasileiro na poesia?",opcoes:["Inovação e antiacademicismo","Rigor formal e objetividade","Temática contemporânea, crítica sociopolítica e conflito existencial","Bucolismo e pastoralismo"],resposta:"Temática contemporânea, crítica sociopolítica e conflito existencial"},
+        {pergunta:"Como o Pré-Modernismo preparou o terreno para o Modernismo?",opcoes:["Ignorando completamente as estéticas anteriores","Focando apenas na inovação formal","Apresentando elementos de estéticas passadas e novas, como o nacionalismo crítico e o realismo social","Valorizando o academicismo"],resposta:"Apresentando elementos de estéticas passadas e novas, como o nacionalismo crítico e o realismo social"},
+        {pergunta:"Qual a visão de mundo do Barroco e como ela se reflete nas obras?",opcoes:["Otimismo e valorização da vida terrena","Visão trágica da existência, pessimismo e reflexão sobre a efemeridade da vida","Racionalismo e busca pela perfeição","Idealização da natureza e do amor"],resposta:"Visão trágica da existência, pessimismo e reflexão sobre a efemeridade da vida"},
+        {pergunta:"Qual a importância de Machado de Assis para a literatura brasileira, especialmente no Realismo?",opcoes:["Sua idealização do indígena como herói nacional","Sua análise psicológica profunda e crítica à sociedade burguesa o tornam um dos maiores escritores","Sua defesa da 'arte pela arte'","Sua contribuição para a literatura catequética"],resposta:"Sua análise psicológica profunda e crítica à sociedade burguesa o tornam um dos maiores escritores"}
+      ]
+    };
+
+    let nivelAtual = "";
+    let indicePergunta = 0;
+    let pontuacao = 0;
+    
+    function iniciarQuiz(nivel) {
+      nivelAtual = nivel;
+      indicePergunta = 0;
+      pontuacao = 0;
+      document.getElementById("tela-inicial").style.display = "none";
+      document.getElementById("quiz").style.display = "block";
+      mostrarPergunta();
+      atualizarProgresso();
+    }
+    
+    function mostrarPergunta() {
+      document.getElementById("btn-proxima").style.display = "none";
+      
+      const q = perguntas[nivelAtual][indicePergunta];
+      document.getElementById("pergunta").innerText = q.pergunta;
+      const opcoesDiv = document.getElementById("opcoes");
+      opcoesDiv.innerHTML = "";
+      
+      const opcoesEmbaralhadas = [...q.opcoes].sort(() => Math.random() - 0.5);
+
+      opcoesEmbaralhadas.forEach(opcao => {
+        const btn = document.createElement("div");
+        btn.className = "opcao";
+        btn.innerText = opcao;
+        btn.onclick = () => verificarResposta(btn, opcao);
+        opcoesDiv.appendChild(btn);
+      });
+    }
+
+    function verificarResposta(elementoClicado, opcao) {
+      const q = perguntas[nivelAtual][indicePergunta];
+      const opcoesBtn = document.querySelectorAll('.opcao');
+      
+      opcoesBtn.forEach(btn => {
+        btn.onclick = null;
+      });
+
+      if (opcao === q.resposta) {
+        elementoClicado.style.background = 'lightgreen';
+        pontuacao++;
+      } else {
+        elementoClicado.style.background = 'salmon';
+        const respostaCorreta = [...opcoesBtn].find(btn => btn.innerText === q.resposta);
+        if (respostaCorreta) {
+          respostaCorreta.style.background = 'lightgreen';
+        }
+      }
+      
+      document.getElementById("btn-proxima").style.display = "block";
+    }
+
+    function proximaPergunta() {
+      indicePergunta++;
+      if (indicePergunta < perguntas[nivelAtual].length) {
+        mostrarPergunta();
+        atualizarProgresso();
+      } else {
+        finalizarQuiz();
+      }
+    }
+
+    function finalizarQuiz() {
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("tela-final").style.display = "block";
+      document.getElementById("pontuacao-final").innerText = `Quiz Concluído! Você acertou ${pontuacao} de ${perguntas[nivelAtual].length} perguntas.`;
+    }
+
+    function reiniciarQuiz() {
+      document.getElementById("tela-final").style.display = "none";
+      document.getElementById("quiz").style.display = "none";
+      document.getElementById("tela-inicial").style.display = "block";
+    }
+    
+    function atualizarProgresso() {
+      const totalPerguntas = perguntas[nivelAtual].length;
+      const progresso = (indicePergunta / totalPerguntas) * 100;
+      document.getElementById("progresso").style.width = progresso + "%";
+      document.getElementById("contador-progresso").innerText = `Pergunta ${indicePergunta + 1} de ${totalPerguntas}`;
+    }
+  </script>
+</body>
+</html>
